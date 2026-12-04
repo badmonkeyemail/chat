@@ -42,7 +42,7 @@ public class ToolCallOrchestrator {
                 .maxToolCallingRoundTrips(maxSequentialCalls)
                 .toolProvider(registry.mcpTools());
         if (!registry.javaTools().isEmpty()) {
-            builder.tools(registry.tools().toArray());
+            builder.tools(registry.javaTools().toArray());
         }
         return builder.build();
     }
