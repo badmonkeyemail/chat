@@ -1,34 +1,20 @@
 package com.ai.chat.service;
 
 import com.ai.chat.model.AiChatService;
-import org.springframework.beans.factory.annotation.Value;
+import com.ai.chat.model.LlmRequest;
+import com.ai.chat.model.LlmResponse;
 import org.springframework.stereotype.Service;
 
-import java.util.Map;
-
+/** Compatibility facade; provider lookup is centralized in AiChatServiceFactory. */
 @Service
 public class AiRouterService {
+    private final AiChatServiceFactory factory;
 
-    private final Map<String, AiChatService> services;
-    private final String defaultProvider;
+    public AiRouterService(AiChatServiceFactory factory) { this.factory = factory; }
 
-    public AiRouterService(
-            Map<String, AiChatService> services,
-            @Value("${ai.provider:open-ai}") String defaultProvider) {
-        this.services = services;
-        this.defaultProvider = defaultProvider;
-    }
+    public AiChatService getService(String provider) { return factory.get(provider); }
 
-    public AiChatService getService(String provider) {
-        String key = (provider == null || provider.isBlank()) ? defaultProvider : provider;
-        AiChatService target = services.get(key);
-        if (target == null) {
-            throw new IllegalArgumentException("不支持的模型提供方: " + key);
-        }
-        return target;
-    }
-
-    public String chat(String provider, String message) {
-        return getService(provider).chat(message);
+    public LlmResponse chat(String provider, LlmRequest request) {
+        return factory.get(provider).chat(request);
     }
 }
