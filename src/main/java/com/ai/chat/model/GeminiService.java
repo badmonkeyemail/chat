@@ -65,22 +65,16 @@ public class GeminiService implements AiChatService {
     }
 
     @Override
-    public String chat(String userMessage) {
-        return chatModel.chat(userMessage);
+    public LlmResponse chat(LlmRequest request) {
+        ChatResponse response = request.systemPrompt() == null || request.systemPrompt().isBlank()
+                ? chatModel.chat(UserMessage.from(request.userMessage()))
+                : chatModel.chat(SystemMessage.from(request.systemPrompt()), UserMessage.from(request.userMessage()));
+        return LlmResponse.of(response.aiMessage().text(), "gemini");
     }
 
     @Override
-    public String chatWithSystem(String systemPrompt, String userMessage) {
-        ChatResponse response = chatModel.chat(
-                SystemMessage.from(systemPrompt),
-                UserMessage.from(userMessage)
-        );
-        return response.aiMessage().text();
-    }
+    public String provider() { return "gemini"; }
 
     @Override
-    public ChatModel getChatModel() {
-        return chatModel;
-    }
-
+    public ChatModel getChatModel() { return chatModel; }
 }
