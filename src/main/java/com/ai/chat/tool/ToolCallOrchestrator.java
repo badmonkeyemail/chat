@@ -3,7 +3,6 @@ package com.ai.chat.tool;
 import com.ai.chat.model.AiChatService;
 import com.ai.chat.model.LlmRequest;
 import com.ai.chat.model.LlmResponse;
-import dev.langchain4j.mcp.McpToolProvider;
 import dev.langchain4j.service.AiServices;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -21,16 +20,13 @@ public class ToolCallOrchestrator {
     }
 
     private final ToolRegistry registry;
-    private final McpToolProvider mcpToolProvider;
     private final int maxSequentialCalls;
     private final ConcurrentHashMap<String, ToolEnabledAssistant> assistants = new ConcurrentHashMap<>();
 
     public ToolCallOrchestrator(
             ToolRegistry registry,
-            McpToolProvider mcpToolProvider,
             @Value("${ai.tools.max-sequential-calls:8}") int maxSequentialCalls) {
         this.registry = registry;
-        this.mcpToolProvider = mcpToolProvider;
         this.maxSequentialCalls = Math.max(1, maxSequentialCalls);
     }
 
@@ -48,8 +44,8 @@ public class ToolCallOrchestrator {
         AiServices<ToolEnabledAssistant> builder = AiServices.builder(ToolEnabledAssistant.class)
                 .chatModel(service.getChatModel())
                 .maxSequentialToolsInvocations(maxSequentialCalls)
-                .toolProvider(mcpToolProvider);
-        if (!registry.tools().isEmpty()) {
+                .toolProvider(registry.mcpTools());
+        if (!registry.javaTools().isEmpty()) {
             builder.tools(registry.tools().toArray());
         }
         return builder.build();
