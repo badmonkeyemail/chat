@@ -29,11 +29,8 @@ public class ToolCallOrchestrator {
     public LlmResponse execute(AiChatService service, LlmRequest request) {
         ToolEnabledAssistant assistant = assistants.computeIfAbsent(
                 service.provider(), ignored -> buildAssistant(service));
-        String prompt = request.systemPrompt() == null || request.systemPrompt().isBlank()
-                ? request.userMessage()
-                : "[System instructions]\n" + request.systemPrompt()
-                    + "\n\n[User request]\n" + request.userMessage();
-        return LlmResponse.of(assistant.chat(prompt), service.provider());
+        String systemPrompt = request.systemPrompt() == null ? "" : request.systemPrompt();
+        return LlmResponse.of(assistant.chat(systemPrompt, request.userMessage()), service.provider());
     }
 
     private ToolEnabledAssistant buildAssistant(AiChatService service) {
