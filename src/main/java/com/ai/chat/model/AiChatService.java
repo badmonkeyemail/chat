@@ -2,18 +2,13 @@ package com.ai.chat.model;
 
 import dev.langchain4j.model.chat.ChatModel;
 
-/**
- *  定义大模型统一接口
- */
+/** Unified application-facing LLM contract; LangChain4j remains the provider SPI. */
 public interface AiChatService {
+    LlmResponse chat(LlmRequest request);
 
-    //最简单的对话（只传用户消息）
-    String chat(String userMessage);
-
-    //带系统提示的对话
-    String chatWithSystem(String systemPrompt, String userMessage);
-
-    //获取底层模型（后续做 Tool Calling 时使用）
+    /** Exposes the LangChain4j model for AiServices and tool orchestration. */
     ChatModel getChatModel();
 
+    /** Stable provider identifier, e.g. open-ai, gemini, ollama. */
+    String provider();
 }
