@@ -16,7 +16,7 @@ langchain4j:
   # https://www.modelscope.cn 用137175的手机号登录，在模型库中查找当前模型是否存在
   open-ai:
     chat-model:
-      api-key: ${MODELSCOPE_API_KEY:}#阿里魔搭 API Key
+      api-key: ${MODELSCOPE_API_KEY:}  #阿里魔搭 API Key
       base-url: https://api-inference.modelscope.cn/v1/  #魔搭兼容 OpenAI 的 Base URL
       model-name: Qwen/Qwen3.8-27B                       #模型 ID（注意必须包含命名空间前缀）
       temperature: 0.3                                   #控制生成的随机性
@@ -37,7 +37,7 @@ langchain4j:
 
   # Google Gemini 连接设置
   gemini:
-    api-key: ${MODELSCOPE_API_KEY:}
+    api-key: ${GEMINI_API_KEY:}
     model-name: gemini-3.8-flash
     temperature: 0.3
     max-output-tokens: 2048
