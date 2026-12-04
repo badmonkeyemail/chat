@@ -15,10 +15,6 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @Service
 public class ToolCallOrchestrator {
-    private interface ToolEnabledAssistant {
-        String chat(String message);
-    }
-
     private final ToolRegistry registry;
     private final int maxSequentialCalls;
     private final ConcurrentHashMap<String, ToolEnabledAssistant> assistants = new ConcurrentHashMap<>();
@@ -43,7 +39,7 @@ public class ToolCallOrchestrator {
     private ToolEnabledAssistant buildAssistant(AiChatService service) {
         AiServices<ToolEnabledAssistant> builder = AiServices.builder(ToolEnabledAssistant.class)
                 .chatModel(service.getChatModel())
-                .maxSequentialToolsInvocations(maxSequentialCalls)
+                .maxToolCallingRoundTrips(maxSequentialCalls)
                 .toolProvider(registry.mcpTools());
         if (!registry.javaTools().isEmpty()) {
             builder.tools(registry.tools().toArray());
