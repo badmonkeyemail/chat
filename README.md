@@ -111,3 +111,32 @@ On Windows:
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
+
+
+## Opt-in Tool Calling startup self-test
+
+The application includes an isolated Java test tool that validates the end-to-end LangChain4j tool loop:
+- the model emits a tool call (proven by the test tool being invoked);
+- LangChain4j parses and binds the generated arguments to Java parameters;
+- the parsed values match the expected keyword, location, and page;
+- the tool result is returned to the model and its marker appears in the final response.
+
+The test is disabled by default. Enable it for one startup:
+
+```bash
+# Linux / macOS
+AI_TOOLS_STARTUP_TEST_ENABLED=true AI_TOOLS_STARTUP_TEST_PROVIDER=open-ai mvn spring-boot:run
+
+# PowerShell
+$env:AI_TOOLS_STARTUP_TEST_ENABLED="true"
+$env:AI_TOOLS_STARTUP_TEST_PROVIDER="open-ai"
+mvn spring-boot:run
+```
+
+Set the provider to an installed provider ID, for example `open-ai`, `gemini`, or `ollama`.
+The selected provider must be configured and reachable. A failed assertion or model call aborts startup;
+disable the test by setting `AI_TOOLS_STARTUP_TEST_ENABLED=false` (or removing the variable).
+
+This startup self-test exercises a Java `@Tool` through the same `ToolCallOrchestrator` used by the application.
+It does not validate the external Freehire MCP server. MCP parameter testing requires a dedicated echo MCP server
+or a controlled MCP test fixture; do not use a real production tool with side effects as a test target.
