@@ -9,6 +9,9 @@ ai:
   provider: ${AI_PROVIDER:llama-cpp}
   tools:
     max-sequential-calls: ${AI_TOOLS_MAX_SEQUENTIAL_CALLS:8}
+    startup-test:
+      enabled: ${AI_TOOLS_STARTUP_TEST_ENABLED:false}
+      provider: ${AI_TOOLS_STARTUP_TEST_PROVIDER:${AI_PROVIDER:llama-cpp}}
 
 langchain4j:
   open-ai:
